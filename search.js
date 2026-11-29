@@ -167,7 +167,13 @@ async function update(pageNum = 1, checkboxSectionId = "") {
     document.querySelectorAll(".search").forEach((input) => {
       input.value = params.get("q");
     });
+    if (document.getElementById("matchOption").hidden) {
+      document.getElementById("sortDropdown").value = "match";
+    }
+  } else if (document.getElementById("sortDropdown").value === "match") {
+    document.getElementById("sortDropdown").value = "titleAZ";
   }
+  document.getElementById("matchOption").hidden = params.get("q") === null;
 
   let filters = { location: [], type: [], section: [] };
   for (let li of document.getElementById("locationList").children) {
@@ -213,28 +219,26 @@ async function update(pageNum = 1, checkboxSectionId = "") {
         continue;
       }
     }
+    let score = 0;
     if (params.get("q") !== null) {
-      let found = false;
       for (let word of strip(params.get("q")).split(" ")) {
         let regex = RegExp(word, "i");
-        found = regex.test(strip(item.title));
-        if (found) {
-          break;
+        if (regex.test(strip(item.title))) {
+          score++;
+          continue;
         }
         for (let author of item.author) {
           if (regex.test(strip(author))) {
-            found = true;
+            score++;
             break;
           }
         }
-        if (found) {
-          break;
-        }
       }
-      if (!found) {
+      if (score === 0) {
         continue;
       }
     }
+    item.score = score;
     filtered.push(item);
   }
 
@@ -269,6 +273,11 @@ async function update(pageNum = 1, checkboxSectionId = "") {
         comp2 = b.cost;
         sign = -1;
         break;
+      case "match":
+        if (a.score !== b.score) {
+          return b.score - a.score;
+        }
+        // else sort by title
       case "titleAZ":
       default:
         comp1 = a.title;
