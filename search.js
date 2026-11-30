@@ -82,7 +82,7 @@ function createItem(item) {
   let img = document.createElement("img");
   img.className = "itemImg";
   img.alt = "no image found";
-  img.src = "./noImg.png";
+  img.src = "./placeholder" + item.type + ".png";
   li.appendChild(img);
 
   let info = document.createElement("div");
@@ -107,6 +107,28 @@ function createItem(item) {
 
   let temp;
 
+  let type = document.createElement("span");
+  temp = document.createElement("span");
+  type.className = "itemType";
+  switch (item.type) {
+    case "Book":
+      temp.innerHTML = "&#128213; "; // book emoji
+      break;
+    case "AudioBook":
+      temp.innerHTML = "&#127911; "; // headphones emoji
+      break;
+    case "DVD":
+      temp.innerHTML = "&#128192; "; // dvd emoji
+      break;
+    case "Blu-ray":
+      temp.innerHTML = "&#128191; "; // optical disk emoji
+      break;
+  }
+  temp.innerHTML += item.type;
+  temp.className = "type" + item.type;
+  type.appendChild(temp);
+  info2.appendChild(type);
+
   let price = document.createElement("span");
   temp = document.createElement("span");
   price.className = "itemPrice";
@@ -124,17 +146,9 @@ function createItem(item) {
   let location = document.createElement("span");
   temp = document.createElement("span");
   location.className = "itemLocation";
-  temp.innerHTML = "&#128205; " + item.location;
+  temp.innerHTML = "&#128205; " + item.location; // pin emoji
   location.appendChild(temp);
   info2.appendChild(location);
-
-  let type = document.createElement("span");
-  temp = document.createElement("span");
-  type.className = "itemType";
-  temp.textContent = item.type;
-  temp.className = "type" + item.type;
-  type.appendChild(temp);
-  info2.appendChild(type);
 
   info.appendChild(info2);
   li.appendChild(info);
